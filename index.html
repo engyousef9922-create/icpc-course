@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AlgoPlay — تعلم الخوارزميات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --c1: #7C3AED;
+      --c1l: #A78BFA;
+      --c1d: #5B21B6;
+      --c2: #06B6D4;
+      --c2l: #67E8F9;
+      --c3: #F59E0B;
+      --c4: #10B981;
+      --c4l: #6EE7B7;
+      --red: #EF4444;
+      --bg: #0F0F17;
+      --bg2: #16161F;
+      --bg3: #1D1D2C;
+      --bg4: #252538;
+      --tx: #F0EFF8;
+      --tx2: #9896B0;
+      --tx3: #5C5A78;
+      --bd: rgba(255,255,255,0.07);
+      --bd2: rgba(255,255,255,0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      color: var(--tx);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── NOISE TEXTURE ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative;
+      text-align: center;
+      padding: 80px 20px 60px;
+      overflow: hidden;
+    }
+
+    .hero-glow {
+      position: absolute;
+      top: -100px; left: 50%;
+      transform: translateX(-50%);
+      width: 600px; height: 400px;
+      background: radial-gradient(ellipse, rgba(124,58,237,0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--c1l);
+      border: 1px solid rgba(124,58,237,0.35);
+      border-radius: 20px;
+      padding: 4px 14px;
+      margin-bottom: 1.2rem;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+      animation: fadeUp 0.7s 0.1s ease both;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--c1l), var(--c2l));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: var(--tx2);
+      max-width: 520px;
+      margin: 0 auto 2rem;
+      line-height: 1.7;
+      animation: fadeUp 0.7s 0.2s ease both;
+    }
+
+    .hero-nav {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      animation: fadeUp 0.7s 0.3s ease both;
+    }
+
+    .hero-nav a {
+      text-decoration: none;
+      padding: 10px 22px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      transition: all 0.2s;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .btn-primary {
+      background: var(--c1);
+      color: #fff;
+      border: 1px solid var(--c1);
+    }
+    .btn-primary:hover { background: var(--c1d); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(124,58,237,0.35); }
+
+    .btn-secondary {
+      background: var(--bg3);
+      color: var(--tx);
+      border: 1px solid var(--bd2);
+    }
+    .btn-secondary:hover { background: var(--bg4); transform: translateY(-2px); }
+
+    /* ─── STATS BAR ─── */
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      max-width: 700px;
+      margin: 0 auto 60px;
+      border: 1px solid var(--bd);
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--bg2);
+      animation: fadeUp 0.7s 0.4s ease both;
+    }
+
+    .stat-item {
+      flex: 1;
+      padding: 18px;
+      text-align: center;
+      border-left: 1px solid var(--bd);
+    }
+    .stat-item:last-child { border-left: none; }
+
+    .stat-val {
+      font-size: 1.6rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--c1l), var(--c2l));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--tx3);
+      margin-top: 2px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    /* ─── MAIN LAYOUT ─── */
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 20px 80px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─── SECTION HEADER ─── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .section-icon.purple { background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.25); }
+    .section-icon.cyan   { background: rgba(6,182,212,0.15);  border: 1px solid rgba(6,182,212,0.25); }
+    .section-icon.amber  { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.25); }
+
+    .section-title-text h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+    .section-title-text p {
+      font-size: 12px;
+      color: var(--tx2);
+      margin-top: 2px;
+    }
+
+    /* ─── TABS ─── */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--bg2);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--bd);
+      margin-bottom: 24px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 8px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      background: transparent;
+      color: var(--tx2);
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--c1);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(124,58,237,0.35);
+    }
+
+    .tab-btn:hover:not(.active) { background: var(--bg3); color: var(--tx); }
+
+    /* ─── SECTIONS ─── */
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn 0.3s ease; }
+
+    /* ─── CARD ─── */
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--bd);
+      border-radius: 18px;
+      padding: 1.5rem;
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--tx);
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-purple { background: rgba(124,58,237,0.2); color: var(--c1l); border: 1px solid rgba(124,58,237,0.3); }
+    .badge-cyan   { background: rgba(6,182,212,0.15);  color: var(--c2l); border: 1px solid rgba(6,182,212,0.25); }
+    .badge-green  { background: rgba(16,185,129,0.15); color: var(--c4l); border: 1px solid rgba(16,185,129,0.25); }
+    .badge-amber  { background: rgba(245,158,11,0.15); color: #FCD34D;   border: 1px solid rgba(245,158,11,0.25); }
+
+    /* ─── BARS ─── */
+    .bars-area {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 7px;
+      height: 150px;
+      padding: 8px;
+      background: var(--bg3);
+      border-radius: 12px;
+      border: 1px solid var(--bd);
+      margin-bottom: 12px;
+    }
+
+    .bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .bar-body {
+      width: 42px;
+      border-radius: 8px 8px 0 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 5px;
+      font-family: 'Fira Code', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      min-height: 26px;
+    }
+
+    .bar.state-normal   .bar-body { background: linear-gradient(180deg, #8B5CF6, #6D28D9); }
+    .bar.state-comparing .bar-body { background: linear-gradient(180deg, #FCD34D, #F59E0B); box-shadow: 0 0 14px rgba(245,158,11,0.5); }
+    .bar.state-swapping  .bar-body { background: linear-gradient(180deg, #F87171, #EF4444); box-shadow: 0 0 14px rgba(239,68,68,0.5); }
+    .bar.state-sorted    .bar-body { background: linear-gradient(180deg, #34D399, #10B981); }
+    .bar.state-found     .bar-body { background: linear-gradient(180deg, #34D399, #10B981); box-shadow: 0 0 18px rgba(16,185,129,0.6); }
+    .bar.state-range     .bar-body { background: linear-gradient(180deg, #22D3EE, #06B6D4); }
+    .bar.state-mid       .bar-body { background: linear-gradient(180deg, #FCD34D, #F59E0B); box-shadow: 0 0 14px rgba(245,158,11,0.5); }
+    .bar.state-eliminated .bar-body { background: var(--bg4); opacity: 0.4; }
+
+    /* ─── LEGEND ─── */
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--tx2);
+    }
+
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+
+    .legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 3px;
+    }
+
+    /* ─── EXPLAIN BOX ─── */
+    .explain-box {
+      background: var(--bg3);
+      border-right: 3px solid var(--c1);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--tx2);
+      line-height: 1.75;
+      margin-top: 12px;
+      min-height: 44px;
+      transition: border-color 0.3s;
+    }
+
+    .explain-box.good  { border-right-color: var(--c4); }
+    .explain-box.warn  { border-right-color: var(--c3); }
+
+    /* ─── CONTROLS ─── */
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .btn {
+      padding: 9px 18px;
+      border: 1px solid var(--bd2);
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--bg3);
+      color: var(--tx);
+      transition: all 0.15s;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--bg4); border-color: var(--bd2); transform: translateY(-1px); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-purple { background: var(--c1); color: #fff; border-color: var(--c1); }
+    .btn-purple:hover:not(:disabled) { background: var(--c1d); box-shadow: 0 4px 14px rgba(124,58,237,0.4); }
+
+    .btn-cyan { background: var(--c2); color: #fff; border-color: var(--c2); }
+    .btn-cyan:hover:not(:disabled) { opacity: 0.9; box-shadow: 0 4px 14px rgba(6,182,212,0.35); }
+
+    .step-info {
+      flex: 1;
+      font-size: 12px;
+      color: var(--tx2);
+      text-align: center;
+      font-family: 'Fira Code', monospace;
+      min-width: 100px;
+    }
+
+    /* ─── STATS ROW ─── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--bg3);
+      border: 1px solid var(--bd);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-card-label { font-size: 11px; color: var(--tx3); font-weight: 600; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .stat-card-val   { font-size: 24px; font-weight: 900; color: var(--tx); }
+
+    /* ─── CODE BLOCK ─── */
+    .code-block {
+      background: #0D0D14;
+      border: 1px solid var(--bd);
+      border-radius: 14px;
+      padding: 1.25rem 1.5rem;
+      font-family: 'Fira Code', monospace;
+      font-size: 13px;
+      line-height: 1.9;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      transition: all 0.25s;
+      color: #CDD6F4;
+      border-right: 2px solid transparent;
+    }
+
+    .code-line.hl {
+      background: rgba(245,158,11,0.12);
+      color: #F9E2AF;
+      border-right-color: #F59E0B;
+    }
+
+    .kw  { color: #CBA6F7; }
+    .fn  { color: #89B4FA; }
+    .num { color: #FAB387; }
+    .cm  { color: #585877; font-style: italic; }
+    .tp  { color: #94E2D5; }
+    .op  { color: #F38BA8; }
+
+    /* ─── SEARCH INPUT ─── */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 10px 16px;
+      border: 1px solid var(--bd2);
+      border-radius: 10px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      background: var(--bg3);
+      color: var(--tx);
+      text-align: center;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus { outline: none; border-color: var(--c2); box-shadow: 0 0 0 3px rgba(6,182,212,0.1); }
+    .search-input::placeholder { color: var(--tx3); }
+
+    /* ─── QUIZ ─── */
+    .progress-wrap {
+      height: 5px;
+      background: var(--bg3);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--c1), var(--c2));
+      border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+
+    .quiz-q {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--tx);
+      margin-bottom: 1rem;
+      line-height: 1.5;
+    }
+
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .quiz-opt {
+      padding: 12px 14px;
+      border: 1px solid var(--bd2);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg3);
+      color: var(--tx);
+      text-align: right;
+      transition: all 0.15s;
+    }
+
+    .quiz-opt:hover:not(:disabled) { border-color: var(--c1); background: rgba(124,58,237,0.08); transform: translateY(-1px); }
+    .quiz-opt.correct { background: rgba(16,185,129,0.12); border-color: var(--c4); color: var(--c4l); }
+    .quiz-opt.wrong   { background: rgba(239,68,68,0.08);  border-color: var(--red); color: #FCA5A5; }
+
+    /* ─── THEORY CARDS ─── */
+    .theory-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .theory-card {
+      background: var(--bg3);
+      border: 1px solid var(--bd);
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+
+    .theory-card h4 {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--tx);
+    }
+
+    .theory-card p {
+      font-size: 12px;
+      color: var(--tx2);
+      line-height: 1.7;
+    }
+
+    .complexity-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--bd);
+      font-size: 12px;
+    }
+    .complexity-row:last-child { border-bottom: none; }
+    .complexity-label { color: var(--tx2); }
+    .complexity-val   { font-family: 'Fira Code', monospace; color: var(--c1l); font-weight: 600; }
+
+    /* ─── DIVIDER ─── */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 36px 0 28px;
+      color: var(--tx3);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+
+    .section-divider::before,
+    .section-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--bd);
+    }
+
+    /* ─── FOOTER ─── */
+    .footer {
+      text-align: center;
+      padding: 30px 20px 40px;
+      color: var(--tx3);
+      font-size: 12px;
+      border-top: 1px solid var(--bd);
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+      50%       { box-shadow: 0 0 0 6px rgba(16,185,129,0.15); }
+    }
+
+    .bar.state-found { animation: pulse-glow 1.2s ease infinite; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 600px) {
+      .theory-grid { grid-template-columns: 1fr; }
+      .quiz-grid   { grid-template-columns: 1fr; }
+      .stats-row   { grid-template-columns: repeat(3, 1fr); }
+      .stat-card-val { font-size: 18px; }
+      .hero h1     { font-size: 2rem; }
+      .stats-bar   { flex-wrap: wrap; }
+      .stat-item   { min-width: 33%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-tag">🎮 تعلم بالتفاعل</div>
+  <h1>تعلم <span>الخوارزميات</span><br/>كأنها لعبة</h1>
+  <p>Bubble Sort و Binary Search خطوة بخطوة — شوف الكود بيشتغل، افهم الفكرة، واختبر نفسك.</p>
+  <div class="hero-nav">
+    <a href="#learn" class="btn-primary">ابدأ التعلم 🚀</a>
+    <a href="#quiz-section" class="btn-secondary">اختبر نفسك 🏆</a>
+  </div>
+</div>
+
+<!-- ═══════════════════ STATS BAR ═══════════════════ -->
+<div class="container">
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-val">2</div>
+      <div class="stat-label">خوارزمية</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val">O(n²)</div>
+      <div class="stat-label">Bubble Sort</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val">O(log n)</div>
+      <div class="stat-label">Binary Search</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val">8</div>
+      <div class="stat-label">سؤال اختبار</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ MAIN LEARN SECTION ═══════════════════ -->
+  <div id="learn">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('bubble', this)">🫧 Bubble Sort</button>
+      <button class="tab-btn" onclick="switchTab('binary', this)">🔍 Binary Search</button>
+    </div>
+
+    <!-- ════ BUBBLE SORT ════ -->
+    <div class="section active" id="sec-bubble">
+
+      <div class="section-header">
+        <div class="section-icon purple">🫧</div>
+        <div class="section-title-text">
+          <h2>Bubble Sort — الترتيب بالفقاعات</h2>
+          <p>بيقارن كل عنصرين جنب بعض ويبادلهم لو مش في ترتيبهم</p>
+        </div>
+      </div>
+
+      <div class="theory-grid">
+        <div class="theory-card">
+          <h4>🧠 إزاي بيشتغل؟</h4>
+          <p>في كل "pass" بيمشي على الـ array كلها ويبادل كل عنصرين متجاورين لو الشمالي أكبر من اليميني. بعد كل pass، الرقم الأكبر "يفقع" ويوصل لآخر المصفوفة زي الفقاعة.</p>
+        </div>
+        <div class="theory-card">
+          <h4>⏱️ التعقيد الزمني</h4>
+          <div class="complexity-row">
+            <span class="complexity-label">أسوأ حالة</span>
+            <span class="complexity-val">O(n²)</span>
+          </div>
+          <div class="complexity-row">
+            <span class="complexity-label">أفضل حالة</span>
+            <span class="complexity-val">O(n)</span>
+          </div>
+          <div class="complexity-row">
+            <span class="complexity-label">الذاكرة</span>
+            <span class="complexity-val">O(1)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">الرسم التفاعلي</div>
+          <span class="badge badge-purple">خطوة بخطوة</span>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-card-label">STEP</div>
+            <div class="stat-card-val" id="b-step">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">COMPARISONS</div>
+            <div class="stat-card-val" id="b-comps">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">SWAPS</div>
+            <div class="stat-card-val" id="b-swaps">0</div>
+          </div>
+        </div>
+
+        <div class="bars-area" id="bubble-bars"></div>
+
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#7C3AED"></div> عادي</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#F59E0B"></div> بيتقارنوا</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#EF4444"></div> بيتبادلوا</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#10B981"></div> في مكانه ✓</div>
+        </div>
+
+        <div class="explain-box" id="b-explain">اضغط "خطوة للأمام" علشان تشوف إزاي Bubble Sort بيشتغل!</div>
+
+        <div class="controls">
+          <button class="btn btn-purple" onclick="bubbleStep()">خطوة للأمام ▶</button>
+          <button class="btn" id="b-auto-btn" onclick="bubbleAuto()">تشغيل تلقائي ⚡</button>
+          <button class="btn" onclick="resetBubble()">إعادة 🔄</button>
+          <span class="step-info" id="b-step-info">جاهز</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">الكود C++</div>
+          <span class="badge badge-purple">Highlight تلقائي</span>
+        </div>
+        <div class="code-block">
+          <span class="code-line" id="bl0"><span class="cm">// Bubble Sort — O(n²) time, O(1) space</span></span>
+          <span class="code-line" id="bl1"><span class="kw">void</span> <span class="fn">bubbleSort</span>(<span class="tp">int</span> arr[], <span class="tp">int</span> n) {</span>
+          <span class="code-line" id="bl2">  <span class="kw">for</span> (<span class="tp">int</span> i = <span class="num">0</span>; i &lt; n - <span class="num">1</span>; i++) {      <span class="cm">// n-1 passes</span></span>
+          <span class="code-line" id="bl3">    <span class="kw">for</span> (<span class="tp">int</span> j = <span class="num">0</span>; j &lt; n - i - <span class="num">1</span>; j++) {  <span class="cm">// compare pairs</span></span>
+          <span class="code-line" id="bl4">      <span class="kw">if</span> (arr[j] <span class="op">&gt;</span> arr[j + <span class="num">1</span>]) {           <span class="cm">// wrong order?</span></span>
+          <span class="code-line" id="bl5">        <span class="fn">swap</span>(arr[j], arr[j + <span class="num">1</span>]);           <span class="cm">// بادل!</span></span>
+          <span class="code-line" id="bl6">      }</span>
+          <span class="code-line" id="bl7">    }</span>
+          <span class="code-line" id="bl8">  }</span>
+          <span class="code-line" id="bl9">}</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ════ BINARY SEARCH ════ -->
+    <div class="section" id="sec-binary">
+
+      <div class="section-header">
+        <div class="section-icon cyan">🔍</div>
+        <div class="section-title-text">
+          <h2>Binary Search — البحث الثنائي</h2>
+          <p>بيقسم المصفوفة المرتبة نصين ويبحث في النصف الصح كل مرة</p>
+        </div>
+      </div>
+
+      <div class="theory-grid">
+        <div class="theory-card">
+          <h4>🧠 إزاي بيشتغل؟</h4>
+          <p>بيبص على العنصر في المنتصف. لو هو المطلوب، خلصنا! لو المطلوب أكبر، نبحث في النصف الأيمن. لو أصغر، نبحث في الأيسر. كل خطوة بتشيل نص الـ array!</p>
+        </div>
+        <div class="theory-card">
+          <h4>⏱️ التعقيد الزمني</h4>
+          <div class="complexity-row">
+            <span class="complexity-label">أسوأ حالة</span>
+            <span class="complexity-val">O(log n)</span>
+          </div>
+          <div class="complexity-row">
+            <span class="complexity-label">أفضل حالة</span>
+            <span class="complexity-val">O(1)</span>
+          </div>
+          <div class="complexity-row">
+            <span class="complexity-label">الشرط</span>
+            <span class="complexity-val">مرتبة ✓</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">الرسم التفاعلي</div>
+          <span class="badge badge-cyan">ابحث عن رقم</span>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-card-label">STEP</div>
+            <div class="stat-card-val" id="bs-step">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">RANGE</div>
+            <div class="stat-card-val" id="bs-range">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">STATUS</div>
+            <div class="stat-card-val" style="font-size:16px" id="bs-status">جاهز</div>
+          </div>
+        </div>
+
+        <div class="search-row">
+          <input class="search-input" type="number" id="bs-target-input" placeholder="اكتب رقم من الـ array (1–89)" min="1" max="99"/>
+          <button class="btn btn-cyan" onclick="startBinarySearch()">ابدأ 🔍</button>
+          <button class="btn" onclick="randomBsTarget()">🎲</button>
+        </div>
+
+        <div class="bars-area" id="binary-bars"></div>
+
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#7C3AED"></div> عادي</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#06B6D4"></div> نطاق البحث</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#F59E0B"></div> المنتصف</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#10B981"></div> وُجد ✓</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#252538;border:1px solid #3d3d5c"></div> خارج النطاق</div>
+        </div>
+
+        <div class="explain-box" id="bs-explain">اكتب رقم من الـ array وشوف إزاي Binary Search بيلاقيه بسرعة!</div>
+
+        <div class="controls">
+          <button class="btn btn-cyan" onclick="bsStep()" id="bs-next-btn" disabled>خطوة للأمام ▶</button>
+          <button class="btn" id="bs-auto-btn" onclick="bsAuto()" disabled>تشغيل تلقائي ⚡</button>
+          <button class="btn" onclick="resetBinary()">إعادة 🔄</button>
+          <span class="step-info" id="bs-step-info">اكتب رقم أولاً</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">الكود C++</div>
+          <span class="badge badge-cyan">Highlight تلقائي</span>
+        </div>
+        <div class="code-block">
+          <span class="code-line" id="bsl0"><span class="cm">// Binary Search — O(log n) time, O(1) space</span></span>
+          <span class="code-line" id="bsl1"><span class="tp">int</span> <span class="fn">binarySearch</span>(<span class="tp">int</span> arr[], <span class="tp">int</span> n, <span class="tp">int</span> target) {</span>
+          <span class="code-line" id="bsl2">  <span class="tp">int</span> low = <span class="num">0</span>, high = n - <span class="num">1</span>;</span>
+          <span class="code-line" id="bsl3">  <span class="kw">while</span> (low &lt;= high) {</span>
+          <span class="code-line" id="bsl4">    <span class="tp">int</span> mid = (low + high) / <span class="num">2</span>; <span class="cm">// منتصف النطاق</span></span>
+          <span class="code-line" id="bsl5">    <span class="kw">if</span> (arr[mid] <span class="op">==</span> target) <span class="kw">return</span> mid; <span class="cm">// وجدناه!</span></span>
+          <span class="code-line" id="bsl6">    <span class="kw">else if</span> (arr[mid] <span class="op">&lt;</span> target)</span>
+          <span class="code-line" id="bsl7">      low = mid + <span class="num">1</span>;    <span class="cm">// ابحث يمين</span></span>
+          <span class="code-line" id="bsl8">    <span class="kw">else</span></span>
+          <span class="code-line" id="bsl9">      high = mid - <span class="num">1</span>;   <span class="cm">// ابحث شمال</span></span>
+          <span class="code-line" id="bsl10">  }</span>
+          <span class="code-line" id="bsl11">  <span class="kw">return</span> -<span class="num">1</span>; <span class="cm">// مش موجود</span></span>
+          <span class="code-line" id="bsl12">}</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════ QUIZ SECTION ═══════════════════ -->
+  <div class="section-divider" id="quiz-section">🏆 اختبر معلوماتك</div>
+
+  <div class="section-header">
+    <div class="section-icon amber">🧪</div>
+    <div class="section-title-text">
+      <h2>Quiz — 8 أسئلة</h2>
+      <p>جاوب صح وحصّل 6/8 علشان تاخد الـ 🏆</p>
+    </div>
+  </div>
+
+  <div class="stats-row" style="max-width:400px">
+    <div class="stat-card">
+      <div class="stat-card-label">SCORE</div>
+      <div class="stat-card-val" id="q-score">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">QUESTION</div>
+      <div class="stat-card-val" style="font-size:16px" id="q-num">1 / 8</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">STATUS</div>
+      <div class="stat-card-val" style="font-size:18px" id="q-state">🎮</div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-fill" id="q-progress" style="width:12.5%"></div>
+  </div>
+
+  <div class="card">
+    <div class="quiz-q" id="q-text">تحميل...</div>
+    <div class="quiz-grid" id="q-opts"></div>
+    <div class="explain-box" id="q-feedback" style="display:none;margin-top:12px"></div>
+  </div>
+
+  <div style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+    <button class="btn btn-purple" id="q-next-btn" onclick="nextQuestion()" style="display:none">السؤال التالي ▶</button>
+    <button class="btn" id="q-reset-btn" onclick="resetQuiz()" style="display:none">العب تاني 🔄</button>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  صُنع بـ ❤️ لمحبي البرمجة — Bubble Sort &amp; Binary Search — C++
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//   TAB SWITCHING
+// ══════════════════════════════════════════
+function switchTab(name, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + name).classList.add('active');
+  el.classList.add('active');
+}
+
+// ══════════════════════════════════════════
+//   BUBBLE SORT
+// ══════════════════════════════════════════
+let bArr, bI, bJ, bSortedFrom, bComps, bSwaps, bStepCount, bDone;
+let bAutoInterval = null;
+
+function initBubble() {
+  bArr = [64, 34, 25, 12, 22, 11, 90];
+  bI = 0; bJ = 0; bSortedFrom = bArr.length;
+  bComps = 0; bSwaps = 0; bStepCount = 0; bDone = false;
+  if (bAutoInterval) { clearInterval(bAutoInterval); bAutoInterval = null; }
+  document.getElementById('b-auto-btn').textContent = 'تشغيل تلقائي ⚡';
+  renderBubbleBars('normal');
+  hlB([]);
+  document.getElementById('b-explain').textContent = 'اضغط "خطوة للأمام" علشان تشوف إزاي Bubble Sort بيشتغل!';
+  document.getElementById('b-explain').className = 'explain-box';
+  document.getElementById('b-step').textContent = '0';
+  document.getElementById('b-comps').textContent = '0';
+  document.getElementById('b-swaps').textContent = '0';
+  document.getElementById('b-step-info').textContent = 'جاهز';
+}
+
+function renderBubbleBars(mode, j1=-1, j2=-1) {
+  const area = document.getElementById('bubble-bars');
+  const maxVal = Math.max(...bArr);
+  area.innerHTML = '';
+  bArr.forEach((v, i) => {
+    let state = 'normal';
+    if (i >= bSortedFrom) state = 'sorted';
+    else if (mode === 'swap'    && (i === j1 || i === j2)) state = 'swapping';
+    else if (mode === 'compare' && (i === j1 || i === j2)) state = 'comparing';
+    const h = Math.max(24, Math.round((v / maxVal) * 118));
+    area.innerHTML += `<div class="bar state-${state}"><div class="bar-body" style="height:${h}px">${v}</div></div>`;
+  });
+}
+
+function hlB(lines) {
+  for (let i = 0; i <= 9; i++) {
+    const el = document.getElementById('bl' + i);
+    if (el) el.className = 'code-line' + (lines.includes(i) ? ' hl' : '');
+  }
+}
+
+function bubbleStep() {
+  if (bDone) return;
+  if (bI >= bArr.length - 1) {
+    bSortedFrom = 0; bDone = true;
+    renderBubbleBars('normal');
+    hlB([9]);
+    document.getElementById('b-explain').textContent = '🎉 تمام! الـ array اتترتبت بالكامل!';
+    document.getElementById('b-explain').className = 'explain-box good';
+    document.getElementById('b-step-info').textContent = 'Done ✅';
+    if (bAutoInterval) { clearInterval(bAutoInterval); bAutoInterval = null; document.getElementById('b-auto-btn').textContent = 'تشغيل تلقائي ⚡'; }
+    return;
+  }
+  bStepCount++; bComps++;
+  document.getElementById('b-step').textContent = bStepCount;
+  document.getElementById('b-comps').textContent = bComps;
+  document.getElementById('b-step-info').textContent = `i=${bI} | j=${bJ}`;
+  renderBubbleBars('compare', bJ, bJ + 1);
+  hlB([3, 4]);
+
+  if (bArr[bJ] > bArr[bJ + 1]) {
+    let tmp = bArr[bJ]; bArr[bJ] = bArr[bJ + 1]; bArr[bJ + 1] = tmp;
+    bSwaps++;
+    document.getElementById('b-swaps').textContent = bSwaps;
+    renderBubbleBars('swap', bJ, bJ + 1);
+    hlB([4, 5]);
+    document.getElementById('b-explain').textContent = `🔄 ${bArr[bJ+1]} > ${bArr[bJ]} — بادل! الأكبر اتحرك ناحية اليمين.`;
+    document.getElementById('b-explain').className = 'explain-box warn';
+  } else {
+    document.getElementById('b-explain').textContent = `✅ ${bArr[bJ]} ≤ ${bArr[bJ+1]} — في ترتيبهم الصح، مش محتاج نبادل.`;
+    document.getElementById('b-explain').className = 'explain-box good';
+  }
+
+  bJ++;
+  if (bJ >= bArr.length - bI - 1) {
+    bSortedFrom = bArr.length - bI - 1;
+    bJ = 0; bI++;
+    hlB([2, 8]);
+  }
+}
+
+function bubbleAuto() {
+  if (bDone) { resetBubble(); return; }
+  if (bAutoInterval) {
+    clearInterval(bAutoInterval); bAutoInterval = null;
+    document.getElementById('b-auto-btn').textContent = 'تشغيل تلقائي ⚡';
+  } else {
+    document.getElementById('b-auto-btn').textContent = 'إيقاف ⏸';
+    bAutoInterval = setInterval(() => {
+      bubbleStep();
+      if (bDone) { clearInterval(bAutoInterval); bAutoInterval = null; document.getElementById('b-auto-btn').textContent = 'تشغيل تلقائي ⚡'; }
+    }, 650);
+  }
+}
+
+function resetBubble() {
+  if (bAutoInterval) { clearInterval(bAutoInterval); bAutoInterval = null; }
+  initBubble();
+}
+
+// ══════════════════════════════════════════
+//   BINARY SEARCH
+// ══════════════════════════════════════════
+let bsArr, bsLow, bsHigh, bsMid, bsTarget, bsStepCount, bsFound, bsOver;
+let bsAutoInterval = null;
+
+function initBinary() {
+  bsArr = [5, 12, 18, 23, 31, 45, 52, 67, 74, 89];
+  bsLow = 0; bsHigh = bsArr.length - 1; bsMid = -1;
+  bsTarget = null; bsStepCount = 0; bsFound = false; bsOver = false;
+  if (bsAutoInterval) { clearInterval(bsAutoInterval); bsAutoInterval = null; }
+  document.getElementById('bs-auto-btn').textContent = 'تشغيل تلقائي ⚡';
+  renderBinaryBars('init');
+  hlBs([]);
+  document.getElementById('bs-explain').textContent = 'اكتب رقم وابدأ البحث لتشوف إزاي Binary Search بيقسم الـ array نصين!';
+  document.getElementById('bs-explain').className = 'explain-box';
+  document.getElementById('bs-step').textContent = '0';
+  document.getElementById('bs-range').textContent = '—';
+  document.getElementById('bs-status').textContent = 'جاهز';
+  document.getElementById('bs-step-info').textContent = 'اكتب رقم أولاً';
+  document.getElementById('bs-next-btn').disabled = true;
+  document.getElementById('bs-auto-btn').disabled = true;
+}
+
+function renderBinaryBars(state='init') {
+  const area = document.getElementById('binary-bars');
+  const maxVal = Math.max(...bsArr);
+  area.innerHTML = '';
+  bsArr.forEach((v, i) => {
+    let s;
+    if (state === 'found' && i === bsMid) s = 'found';
+    else if ((bsOver || state === 'notfound') && i !== bsMid) s = 'eliminated';
+    else if (i === bsMid && state !== 'init') s = 'mid';
+    else if (bsTarget !== null && i >= bsLow && i <= bsHigh) s = 'range';
+    else if (bsTarget !== null) s = 'eliminated';
+    else s = 'normal';
+    const h = Math.max(24, Math.round((v / maxVal) * 118));
+    area.innerHTML += `<div class="bar state-${s}"><div class="bar-body" style="height:${h}px">${v}</div></div>`;
+  });
+}
+
+function hlBs(lines) {
+  for (let i = 0; i <= 12; i++) {
+    const el = document.getElementById('bsl' + i);
+    if (el) el.className = 'code-line' + (lines.includes(i) ? ' hl' : '');
+  }
+}
+
+function startBinarySearch() {
+  const inp = parseInt(document.getElementById('bs-target-input').value);
+  if (isNaN(inp)) { document.getElementById('bs-explain').textContent = '⚠️ اكتب رقم صحيح!'; return; }
+  bsTarget = inp;
+  bsLow = 0; bsHigh = bsArr.length - 1; bsMid = -1;
+  bsStepCount = 0; bsFound = false; bsOver = false;
+  renderBinaryBars('init');
+  hlBs([1, 2]);
+  document.getElementById('bs-step').textContent = '0';
+  document.getElementById('bs-range').textContent = bsArr.length;
+  document.getElementById('bs-status').textContent = '🔍';
+  document.getElementById('bs-explain').textContent = `بدأنا نبحث عن ${bsTarget}. النطاق: [${bsArr[0]} .. ${bsArr[bsArr.length-1]}] — ${bsArr.length} عنصر.`;
+  document.getElementById('bs-explain').className = 'explain-box';
+  document.getElementById('bs-next-btn').disabled = false;
+  document.getElementById('bs-auto-btn').disabled = false;
+  document.getElementById('bs-step-info').textContent = `low=0 | high=${bsArr.length-1}`;
+}
+
+function randomBsTarget() {
+  const r = bsArr[Math.floor(Math.random() * bsArr.length)];
+  document.getElementById('bs-target-input').value = r;
+}
+
+function bsStep() {
+  if (bsOver || bsFound) return;
+  if (bsLow > bsHigh) {
+    bsOver = true;
+    renderBinaryBars('notfound');
+    hlBs([11]);
+    document.getElementById('bs-explain').textContent = `❌ الرقم ${bsTarget} مش موجود في الـ array! رجعنا -1.`;
+    document.getElementById('bs-explain').className = 'explain-box warn';
+    document.getElementById('bs-status').textContent = '❌';
+    document.getElementById('bs-step-info').textContent = 'Not Found';
+    if (bsAutoInterval) { clearInterval(bsAutoInterval); bsAutoInterval = null; document.getElementById('bs-auto-btn').textContent = 'تشغيل تلقائي ⚡'; }
+    return;
+  }
+  bsStepCount++;
+  bsMid = Math.floor((bsLow + bsHigh) / 2);
+  document.getElementById('bs-step').textContent = bsStepCount;
+  document.getElementById('bs-range').textContent = bsHigh - bsLow + 1;
+  document.getElementById('bs-step-info').textContent = `low=${bsLow} | mid=${bsMid} | high=${bsHigh}`;
+  renderBinaryBars('mid');
+  hlBs([3, 4]);
+
+  if (bsArr[bsMid] === bsTarget) {
+    bsFound = true;
+    renderBinaryBars('found');
+    hlBs([5]);
+    document.getElementById('bs-explain').textContent = `🎉 وجدناه! arr[${bsMid}] = ${bsTarget}. احتجنا ${bsStepCount} خطوات بس!`;
+    document.getElementById('bs-explain').className = 'explain-box good';
+    document.getElementById('bs-status').textContent = '✅';
+    if (bsAutoInterval) { clearInterval(bsAutoInterval); bsAutoInterval = null; document.getElementById('bs-auto-btn').textContent = 'تشغيل تلقائي ⚡'; }
+  } else if (bsArr[bsMid] < bsTarget) {
+    hlBs([6, 7]);
+    document.getElementById('bs-explain').textContent = `arr[${bsMid}]=${bsArr[bsMid]} < ${bsTarget} → نشيل النصف الأيسر ونبحث في اليمين (low = ${bsMid+1})`;
+    bsLow = bsMid + 1;
+    renderBinaryBars('mid');
+  } else {
+    hlBs([8, 9]);
+    document.getElementById('bs-explain').textContent = `arr[${bsMid}]=${bsArr[bsMid]} > ${bsTarget} → نشيل النصف الأيمن ونبحث في الشمال (high = ${bsMid-1})`;
+    bsHigh = bsMid - 1;
+    renderBinaryBars('mid');
+  }
+}
+
+function bsAuto() {
+  if (bsFound || bsOver) { resetBinary(); return; }
+  if (bsAutoInterval) {
+    clearInterval(bsAutoInterval); bsAutoInterval = null;
+    document.getElementById('bs-auto-btn').textContent = 'تشغيل تلقائي ⚡';
+  } else {
+    document.getElementById('bs-auto-btn').textContent = 'إيقاف ⏸';
+    bsAutoInterval = setInterval(() => {
+      bsStep();
+      if (bsFound || bsOver) { clearInterval(bsAutoInterval); bsAutoInterval = null; document.getElementById('bs-auto-btn').textContent = 'تشغيل تلقائي ⚡'; }
+    }, 900);
+  }
+}
+
+function resetBinary() {
+  if (bsAutoInterval) { clearInterval(bsAutoInterval); bsAutoInterval = null; }
+  initBinary();
+  document.getElementById('bs-target-input').value = '';
+}
+
+// ══════════════════════════════════════════
+//   QUIZ
+// ══════════════════════════════════════════
+const questions = [
+  { q: 'إيه الـ time complexity بتاع Bubble Sort في أسوأ حالة؟', opts: ['O(n)', 'O(n²)', 'O(log n)', 'O(n log n)'], ans: 1, exp: 'Bubble Sort عنده O(n²) في أسوأ حالة لأنه بيعمل nested loops — loop خارجي n مرة وداخلي n مرة.' },
+  { q: 'ليه Binary Search لازم الـ array تكون مرتبة قبل ما تستخدمه؟', opts: ['علشان يشتغل أسرع', 'علشان يعرف يقرر يروح يمين أو شمال', 'مش شرط تكون مرتبة', 'علشان يوفر ذاكرة'], ans: 1, exp: 'Binary Search بيعتمد على إن لو المنتصف أصغر من الهدف يبقى الهدف في اليمين — ده مش هينفع إلا لو الـ array مرتبة.' },
+  { q: 'كام مقارنة تحتاج Binary Search في الأسوأ على array فيها 1024 عنصر؟', opts: ['1024', '512', '10', '32'], ans: 2, exp: 'Binary Search بيقسم النطاق نص كل مرة: log₂(1024) = 10 مقارنات بس! قارن ده بـ 1024 في Linear Search.' },
+  { q: 'في Bubble Sort، إيه اللي بيحصل لو arr[j] > arr[j+1]؟', opts: ['مش بيعمل حاجة', 'بيحذف arr[j]', 'بيبادل الاتنين', 'بيبدأ من الأول'], ans: 2, exp: 'لو arr[j] > arr[j+1] يبقى الأكبر في الشمال وده غلط، فبيعمل swap عشان الأكبر يروح ناحية اليمين.' },
+  { q: 'إيه نتيجة Binary Search لو الرقم مش موجود في الـ array؟', opts: ['0', 'null', '-1', 'خطأ runtime'], ans: 2, exp: 'بالاتفاق في C++ الـ function بترجع -1 لو الرقم مش موجود — ده convention شائع في كتير من الـ algorithms.' },
+  { q: 'Bubble Sort اتسمى كذا ليه؟', opts: ['مخترعه اسمه Bubble', 'الأرقام الكبيرة بتطلع لفوق زي الفقاعات', 'بيشتغل في شكل دوائر', 'لأنه بطيء'], ans: 1, exp: 'في كل pass، الرقم الأكبر "يفقع" ويطلع لآخر الـ array — زي الفقاعة اللي بتطلع في الميه!' },
+  { q: 'الـ Space Complexity بتاع Bubble Sort إيه؟', opts: ['O(n)', 'O(log n)', 'O(1)', 'O(n²)'], ans: 2, exp: 'Bubble Sort بيشتغل in-place — بيبادل الأرقام في نفس الـ array من غير ما يحتاج مصفوفة تانية. ده بيخليه O(1) space.' },
+  { q: 'إيه الـ time complexity بتاع Binary Search؟', opts: ['O(n)', 'O(n²)', 'O(log n)', 'O(1)'], ans: 2, exp: 'Binary Search بيقسم النطاق نص كل خطوة، فـ time complexity بتاعه O(log n) — أسرع بكتير من Linear Search اللي عنده O(n).' },
+];
+
+let qIdx, qScore, qAnswered;
+
+function initQuiz() {
+  qIdx = 0; qScore = 0; qAnswered = false;
+  document.getElementById('q-score').textContent = '0';
+  document.getElementById('q-state').textContent = '🎮';
+  document.getElementById('q-next-btn').style.display = 'none';
+  document.getElementById('q-reset-btn').style.display = 'none';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[qIdx];
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-num').textContent = `${qIdx+1} / ${questions.length}`;
+  document.getElementById('q-progress').style.width = `${(qIdx / questions.length) * 100}%`;
+  const optsDiv = document.getElementById('q-opts');
+  optsDiv.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    optsDiv.innerHTML += `<button class="quiz-opt" onclick="answerQ(${i})">${o}</button>`;
+  });
+  document.getElementById('q-feedback').style.display = 'none';
+  document.getElementById('q-next-btn').style.display = 'none';
+  qAnswered = false;
+}
+
+function answerQ(idx) {
+  if (qAnswered) return;
+  qAnswered = true;
+  const q = questions[qIdx];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.ans) b.classList.add('correct');
+    else if (i === idx && idx !== q.ans) b.classList.add('wrong');
+  });
+  const fb = document.getElementById('q-feedback');
+  if (idx === q.ans) {
+    qScore++;
+    document.getElementById('q-score').textContent = qScore;
+    fb.textContent = '✅ صح! ' + q.exp;
+    fb.className = 'explain-box good';
+    document.getElementById('q-state').textContent = '😄';
+  } else {
+    fb.textContent = '❌ غلط. ' + q.exp;
+    fb.className = 'explain-box warn';
+    document.getElementById('q-state').textContent = '🤔';
+  }
+  fb.style.display = 'block';
+
+  if (qIdx < questions.length - 1) {
+    document.getElementById('q-next-btn').style.display = 'inline-block';
+  } else {
+    document.getElementById('q-progress').style.width = '100%';
+    document.getElementById('q-num').textContent = `${questions.length} / ${questions.length}`;
+    const emoji = qScore >= 7 ? '🏆' : qScore >= 5 ? '👍' : '📚';
+    const msg   = qScore >= 7 ? 'ممتاز! أنت خبير algorithms!' : qScore >= 5 ? 'كويس! راجع المواضيع اللي وقعت فيها.' : 'ذاكر أكتر وعود تاني!';
+    fb.textContent += ` | نتيجتك: ${qScore}/${questions.length} ${emoji} ${msg}`;
+    document.getElementById('q-state').textContent = emoji;
+    document.getElementById('q-reset-btn').style.display = 'inline-block';
+  }
+}
+
+function nextQuestion() { qIdx++; renderQuestion(); }
+function resetQuiz() { initQuiz(); }
+
+// ══════════════════════════════════════════
+//   INIT
+// ══════════════════════════════════════════
+initBubble();
+initBinary();
+initQuiz();
+</script>
+</body>
+</html>
